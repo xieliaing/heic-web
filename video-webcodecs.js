@@ -584,6 +584,19 @@
       /^av01(?:\.|$)|^av1$/i.test(videoTrack.codec || ''),
     );
     const encCfg = selectedEncoder.config;
+
+    /*
+     * Keep a CPU encoder fed from a CPU decoder. A GPU-decoded frame has to be
+     * read back for every software encode, and Chrome serialises that copy:
+     * measured on a 720p AV1 source with software VP9, GPU decode capped the
+     * pipeline at ~207 fps however many encoders ran, CPU decode ran 449 fps.
+     */
+    if (!selectedEncoder.hardware) {
+      const softwareDecCfg = { ...decCfg, hardwareAcceleration: 'prefer-software' };
+      const softwareDec = await VideoDecoder.isConfigSupported(softwareDecCfg).catch(() => ({ supported: false }));
+      if (softwareDec.supported) decCfg.hardwareAcceleration = 'prefer-software';
+    }
+
     if (onEncoder) onEncoder({
       name: selectedEncoder.name,
       hardware: selectedEncoder.hardware,
@@ -635,6 +648,12 @@
     let videoDecoder = null;
     let audioEncoder = null;
     let audioDecoder = null;
+    let wakeFeeder = null;
+    const notifyFeeder = () => {
+      const wake = wakeFeeder;
+      wakeFeeder = null;
+      if (wake) wake();
+    };
     const closeQuietly = (codec) => {
       try { if (codec && codec.state !== 'closed') codec.close(); } catch (_) {}
     };
@@ -655,6 +674,7 @@
         error: (e) => { fatal = fatal || e; },
       });
       videoEncoder.configure(encCfg);
+      videoEncoder.addEventListener('dequeue', notifyFeeder);
 
       // Scaling happens here: draw each decoded frame into a canvas of the target
       // size, then re-wrap it as a VideoFrame for the encoder.
@@ -687,6 +707,7 @@
           } finally {
             frame.close();
             pendingVideoFrames = Math.max(0, pendingVideoFrames - 1);
+            notifyFeeder();
             encodedFrames++;
             if (onProgress && totalVideo) {
               // Reserve the last 10% for flushing and muxing.
@@ -711,6 +732,7 @@
           error: (e) => { fatal = fatal || e; },
         });
         audioEncoder.configure(audioCfg.enc);
+        audioEncoder.addEventListener('dequeue', notifyFeeder);
         audioDecoder = new AudioDecoder({
           output: (data) => {
             try {
@@ -720,6 +742,7 @@
             } finally {
               data.close();
               pendingAudioFrames = Math.max(0, pendingAudioFrames - 1);
+              notifyFeeder();
             }
           },
           error: (e) => { fatal = fatal || e; },
@@ -747,10 +770,15 @@
       const queuesBusy = () =>
         pendingVideoFrames >= 16 || videoEncoder.encodeQueueSize > 2 ||
         (audioDecoder && (pendingAudioFrames >= 64 || audioEncoder.encodeQueueSize > 4));
+      // Wake on the codec events that shrink a queue rather than polling with
+      // setTimeout: timers clamp to >=4 ms, long enough for a fast encoder to
+      // drain its queue and sit idle. The timeout only covers browsers that
+      // lack the dequeue event.
       const applyBackpressure = async () => {
         if (!queuesHigh()) return;
-        await new Promise(resolve => setTimeout(resolve, 0));
-        while (queuesBusy() && !fatal) await new Promise(resolve => setTimeout(resolve, 5));
+        while (queuesBusy() && !fatal) {
+          await new Promise(resolve => { wakeFeeder = resolve; setTimeout(resolve, 50); });
+        }
       };
 
       /*

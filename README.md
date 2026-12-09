@@ -87,6 +87,7 @@ Container support does not guarantee that every codec inside that container can 
 - Inputs must be **smaller than 4 GiB** (4,294,967,296 bytes). MOV, AVI, MKV, WebM, MP4, and other supported containers use the same file-backed FFmpeg input path. Actual codec support still depends on the bundled FFmpeg build.
 - FFmpeg mounts the source `File` through WORKERFS without reading it into a whole-file buffer. When available, output and intermediate files use OPFS (private local browser storage) through a seekable synchronous filesystem adapter. Completed output stays on disk until cleared; downloads do not require `FS.readFile()` or a whole-output `ArrayBuffer`.
 - Inputs **over 1 GiB require OPFS**. Use a normal browser window with enough free disk space: private browsing may restrict storage or keep it in memory. Storage estimates are advisory, and quota failures stop the job with a storage error. High resolutions can still exhaust codec working memory. Disk-backed I/O does not make every codec or device supported.
+- AV1 input at or below 1 GiB is converted to MP4 (H.264 + AAC) or WebM through the browser's own codecs, because this FFmpeg core cannot decode AV1. When the selected encoder runs on the CPU, decoding is kept on the CPU too: copying GPU-decoded frames back for a software encoder is serialised by Chrome and was the bottleneck (a 28-minute 720p AV1 MP4 to WebM went from 286 s to 117 s).
 - At or below 1 GiB, MP4/M4V/MOV/QT-to-WebM can still use the existing native WebCodecs path. That path retains output in memory, so larger inputs are routed to disk-backed FFmpeg. Large AV1 video remains unsupported by this FFmpeg core; extending native disk-backed conversion is separate work.
 - Browsers without OPFS retain the in-memory output fallback for inputs up to 1 GiB. Clear deletes temporary results; abandoned sessions are reclaimed on a subsequent conversion using Web Locks to protect other live tabs. Keep the page open until results are downloaded. Without Web Locks, automatic abandoned-session cleanup is skipped.
 - ZIP packaging is limited to **256 MiB of combined output**. Larger results remain available as individual downloads.
@@ -126,6 +127,16 @@ npm run test:video
 Preparation caches the production-pinned FFmpeg cores and generates media under ignored `.tmp-video/`. Tests use a local server and regular, isolated browser profiles so OPFS exercises disk storage. Set `VIDEO_TEST_BROWSER` to an existing Chromium executable to use it instead of downloading a test browser.
 
 The large input fixtures contain valid media after sparse container padding beyond 2 GiB, including an MP4 just below 4 GiB. They verify file offsets and decoding, not hours of sustained encoding. Set `VIDEO_LARGE_INPUT=1` to also generate over 1 GiB of actual video samples and transcode them to both MP4 and WebM. Set `VIDEO_LARGE_OUTPUT=1` to additionally remux a real MP4 output above 2 GiB and verify finalization, download, and playback near the end; allow roughly 7 GiB of temporary storage for both options. Test outputs are written to ignored `test-results/`.
+
+### Video conversion benchmark
+
+`tools/video-bench.mjs` times one real file through the full page pipeline (WebCodecs paths and ffmpeg.wasm), printing wall time, phase timings, output type and size, and the encoder used:
+
+```bash
+VIDEO_TEST_BROWSER="/path/to/chrome" node tools/video-bench.mjs path/to/input.webm mp4 2
+```
+
+Use an installed Chrome rather than the test browser to measure hardware codecs. Set `SAVE=out.mp4` to keep the result, and `HEADED=1` to watch it run.
 
 ---
 
@@ -169,7 +180,7 @@ heic-web/
 ├── heic-to-webp.html           # Landing page: HEIC → WebP (SEO + WebP default)
 ├── iphone-heic-windows.html    # Landing page: "Open iPhone HEIC on Windows"
 ├── de/, es/, fr/, ja/, ...     # Localized pages
-├── tools/                      # Content generators and local COI server
+├── tools/                      # Content generators, local COI server, video tests and benchmark
 ├── blog/                       # Generated articles
 ├── faq.html                    # Frequently asked questions
 ├── privacy.html                # Privacy policy
