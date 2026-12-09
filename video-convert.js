@@ -747,7 +747,11 @@
       // several hundred times on a short clip. Repaint at most ~8x a second.
       let lastPaint = 0;
       let encoderInfo = null;
-      const convert = av1Recovery ? wc.convertAv1Recovery : wc.convert;
+      // The recovery path also needs the target format; the regular path is
+      // WebM-only. Mixing the signatures up encoded "MP4" output as VP9 WebM.
+      const convert = av1Recovery
+        ? (file, ...rest) => wc.convertAv1Recovery(file, fmt, ...rest)
+        : wc.convert;
       const blob = await convert(
         entry.file,
         opts,
