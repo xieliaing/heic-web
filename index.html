@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>iPhone HEIC &amp; Video Converter — HEIC to JPG, MOV to MP4 — Free | HeicQuick</title>
-<meta name="description" content="Convert HEIC photos to JPG, PNG, WebP or PDF, and video to MP4, WebM, GIF or MP3 — right in your browser. 100% private &amp; free.">
+<title>HEIC to MP4, JPG &amp; Video Converter | HeicQuick</title>
+<meta name="description" content="Convert HEIC to MP4 clips or video slideshows, JPG, PNG or PDF. Convert MOV, AVI, MKV and WebM videos locally in your browser. Free and private.">
 <meta name="keywords" content="iphone heic to jpg, heic to jpg, heic to png, heic to webp, heic to pdf, ipad heic converter, mac heic converter, convert iphone photos, free heic converter">
 
 <!-- Open Graph / social preview -->
 <meta property="og:title" content="iPhone HEIC &amp; Video Converter — Photos and Video, Free &amp; Private">
-<meta property="og:description" content="Convert iPhone HEIC photos to JPG, PNG, WebP or PDF, and MOV, AVI or MKV video to MP4, WebM, GIF or MP3 — all in your browser. Files never leave your device.">
+<meta property="og:description" content="Convert HEIC to MP4 clips or video slideshows, JPG, PNG or PDF. Convert MOV, AVI, MKV and WebM videos locally in your browser. Free and private.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://heicquick.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -39,7 +39,7 @@
   "@type": "WebApplication",
   "alternateName": "HeicQuick",
   "name": "HEIC Converter",
-  "description": "Free online HEIC to JPG/PNG converter that runs entirely in your browser.",
+  "description": "Free HEIC to JPG, PNG and MP4 clip or slideshow converter, with local video conversion in your browser.",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Any",
   "offers": {
@@ -466,7 +466,7 @@
   </div>
 <section class="hero">
     <h2>📱 Convert iPhone HEIC Photos &amp; Video — Free &amp; Private</h2>
-    <p><strong>Photos</strong> to JPG, PNG, WebP or PDF. <strong>Video</strong> to MP4, WebM, GIF or MP3.<br>Free, unlimited, and 100% private — nothing ever leaves your device.</p>
+    <p><strong>HEIC photos</strong> to JPG, PNG, WebP, PDF or <a href="#heic" data-heic-mp4>MP4 video clips and slideshows</a>. <strong>Video</strong> to MP4, WebM, GIF or MP3.<br>Free, unlimited, and 100% private — nothing ever leaves your device.</p>
     <div class="privacy-badge">🔒 Runs entirely in your browser</div>
     <div id="counterBox" class="counter-box" hidden>
       <strong id="counterNumber">0</strong> <strong class="term">photos</strong> converted privately since April 11, 2026
@@ -488,6 +488,13 @@
   <section id="heic">
     <h2 class="section-title">🖼️ HEIC Image Conversion</h2>
     <p class="section-intro">Convert iPhone, iPad and Mac photos to JPG, PNG, WebP, PDF, or an animated GIF slideshow.</p>
+    <aside class="card" aria-labelledby="heic-mp4-title">
+      <h3 id="heic-mp4-title">Convert HEIC to MP4 video</h3>
+      <p>Turn one HEIC photo into a silent MP4 clip, or combine several photos into an MP4 slideshow. Choose 1-60 seconds per photo; the longest edge is limited to 1920 pixels.</p>
+      <p><a href="#heic" data-heic-mp4>Convert HEIC to video &rarr;</a> Choose your photos below, select MP4, choose one clip per image or a combined slideshow, then click Convert.</p>
+      <p id="mp4Support">Requires browser support for H.264 video encoding. Conversion happens locally on your device.</p>
+      <p>A still HEIC photo contains no motion or sound to recover. To convert the motion from an iPhone Live Photo, use its accompanying MOV file in the <a href="#video">video converter</a>.</p>
+    </aside>
 
   <div class="card">
     <div id="dropZone" class="drop-zone">
@@ -535,6 +542,11 @@
   <section id="video">
     <h2 class="section-title">🎬 Video Formats Conversion</h2>
     <p class="section-intro">Convert iPhone MOV, camera AVI, MKV, WebM and more to MP4, WebM, animated GIF, MP3 or M4A.</p>
+    <p class="section-intro">Want to <a href="/?format=mp4#heic">convert HEIC to MP4</a>? Use the photo converter to make a clip or slideshow.</p>
+    <details class="card">
+      <summary>Looking for Hicoo video converter?</summary>
+      <p>HeicQuick is an independent converter and is not affiliated with Hicoo. Here you can convert MOV, AVI, MKV, WebM and MP4 files locally in your browser, with MP4, WebM, GIF, MP3 and M4A output. No installation or media upload is needed.</p>
+    </details>
 
   <div class="card" data-video-converter>
     <div class="drop-zone" data-v="dropZone">
@@ -1001,7 +1013,7 @@
     gifBgLabel.style.display = isGif ? '' : 'none';
     updateDownloadAllButton();
   }
-  formatRadios.forEach(r => r.addEventListener('change', onFormatChange));
+  formatOptions.addEventListener('change', onFormatChange);
 
   const downloadAllBtn = document.getElementById('downloadAllBtn');
 

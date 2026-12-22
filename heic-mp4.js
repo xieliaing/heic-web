@@ -211,8 +211,25 @@
     const converter = window.heicConverter;
     const button = document.getElementById('convertBtn');
     const formatOptions = document.getElementById('formatOptions');
-    if (!converter || !button || !formatOptions || !window.VideoEncoder) return;
+    if (!converter || !button || !formatOptions) return;
+    if (!window.VideoEncoder || !window.VideoFrame) {
+      const notice = document.getElementById('mp4Support');
+      if (notice) notice.textContent = 'MP4 creation is unavailable in this browser. Try a browser with H.264 video encoding support, such as a recent Chrome or Edge.';
+      return;
+    }
     addOptions();
+    function selectMp4() {
+      const option = formatOptions.querySelector('input[value="video/mp4"]');
+      option.checked = true;
+      option.dispatchEvent(new Event('change', { bubbles: true }));
+      document.getElementById('qualityLabel').classList.remove('disabled');
+      document.getElementById('qualityRange').disabled = false;
+      document.getElementById('pdfModeLabel').style.display = 'none';
+      document.getElementById('gifDelayLabel').style.display = 'none';
+      document.getElementById('gifBgLabel').style.display = 'none';
+    }
+    document.querySelectorAll('[data-heic-mp4]').forEach(link => link.addEventListener('click', selectMp4));
+    if (new URLSearchParams(location.search).get('format') === 'mp4') selectMp4();
     let running = false;
     button.addEventListener('click', async event => {
       const format = formatOptions.querySelector('input[name="format"]:checked');

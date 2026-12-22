@@ -1,6 +1,6 @@
 # HeicQuick — HEIC, Video & PDF Web Converter
 
-A free, private, browser-based converter for **HEIC/HEIF photos, common video files, and PDFs**. Convert photos to **JPG/JPEG, PNG, WebP, PDF, or animated GIF**, video to **MP4, WebM, animated GIF, MP3, or M4A**, split a multi-page PDF into **single-page PDFs or one JPEG per page**, and merge several PDFs into **one PDF** — all locally in the browser. No media uploads or signup.
+A free, private, browser-based converter for **HEIC/HEIF photos, common video files, and PDFs**. Convert photos to **JPG/JPEG, PNG, WebP, PDF, animated GIF, or MP4 clips/slideshows**, video to **MP4, WebM, animated GIF, MP3, or M4A**, split a multi-page PDF into **single-page PDFs or one JPEG per page**, and merge several PDFs into **one PDF** — all locally in the browser. No media uploads or signup.
 
 <img width="1200" height="630" alt="image" src="https://github.com/xieliaing/heic-web/blob/be69e8b63736a636c2f884fdace5ad48c3cb3bdc/og-image.png" />
 
@@ -27,10 +27,12 @@ HeicQuick performs conversion **entirely in the browser**. Photos are decoded wi
 ### Photo conversion
 
 - 📱 **Made for Apple photos** — handles HEIC files exported, shared, or AirDropped from iPhone, iPad, and Mac
-- 🎯 **Five output formats** — JPG/JPEG, PNG, WebP, PDF, and animated GIF
+- 🎯 **Six output formats** — JPG/JPEG, PNG, WebP, PDF, animated GIF, and MP4
 - 🎚 **Format-aware controls** — adjustable JPEG, WebP, and PDF quality; GIF frame delay and background colour
 - 🎞 **Animated GIF builder** — combines an ordered batch of photos into one looping slideshow
 - ✅ **Real HEIC validation** — inspects file headers instead of trusting the extension
+
+HEIC-to-MP4 is available from the homepage photo converter, or directly at `/?format=mp4#heic`. Choose one silent clip per photo or a combined slideshow, with 1-60 seconds per photo and a maximum longest edge of 1920 pixels. H.264 encoding support is required. Live Photo motion must be supplied separately as MOV; it cannot be recovered from a still HEIC image.
 
 ### Video conversion
 
@@ -127,6 +129,8 @@ npm run test:video
 Preparation caches the production-pinned FFmpeg cores and generates media under ignored `.tmp-video/`. Tests use a local server and regular, isolated browser profiles so OPFS exercises disk storage. Set `VIDEO_TEST_BROWSER` to an existing Chromium executable to use it instead of downloading a test browser.
 
 The large input fixtures contain valid media after sparse container padding beyond 2 GiB, including an MP4 just below 4 GiB. They verify file offsets and decoding, not hours of sustained encoding. Set `VIDEO_LARGE_INPUT=1` to also generate over 1 GiB of actual video samples and transcode them to both MP4 and WebM. Set `VIDEO_LARGE_OUTPUT=1` to additionally remux a real MP4 output above 2 GiB and verify finalization, download, and playback near the end; allow roughly 7 GiB of temporary storage for both options. Test outputs are written to ignored `test-results/`.
+
+HEIC-to-MP4 is available from the homepage photo converter, or directly at `/?format=mp4#heic`. Choose one silent clip per photo or a combined slideshow, with 1-60 seconds per photo and a maximum longest edge of 1920 pixels. H.264 encoding support is required. Live Photo motion must be supplied separately as MOV; it cannot be recovered from a still HEIC image.
 
 ### Video conversion benchmark
 
