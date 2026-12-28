@@ -78,8 +78,13 @@
   <!-- blog:start -->
   <url>
     <loc>https://heicquick.com/blog/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://heicquick.com/blog/what-is-webm</loc>
+    <lastmod>2026-12-28</lastmod>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://heicquick.com/blog/insert-heic-into-word-powerpoint-google-docs</loc>
